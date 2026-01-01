@@ -16,19 +16,9 @@ const ContactForm = () => {
 
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  // ✅ Always reset on page load
   useEffect(() => {
-    // Check localStorage for submission timestamp
-    const submissionTime = localStorage.getItem("formSubmissionTime");
-    if (submissionTime) {
-      const elapsedTime = Date.now() - parseInt(submissionTime, 10);
-      const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-      if (elapsedTime < twentyFourHours) {
-        setIsSubmitted(true);
-      } else {
-        // Clear the old timestamp if 24 hours have passed
-        localStorage.removeItem("formSubmissionTime");
-      }
-    }
+    setIsSubmitted(false);
   }, []);
 
   const handleChange = (e) => {
@@ -44,26 +34,29 @@ const ContactForm = () => {
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
     const data = {
-      ...formData,
+      from_name: formData.from_name,
+      from_email: formData.from_email,
+      message: formData.message,
       current_year: new Date().getFullYear(),
     };
 
     emailjs.send(serviceID, templateID, data, publicKey).then(
-      (response) => {
-        console.log("SUCCESS!", response.status, response.text);
+      () => {
         setStatus({
           loading: false,
           success: "Message sent successfully!",
           error: null,
         });
-        setFormData({ from_name: "", from_email: "", message: "" });
-        setIsSubmitted(true); // Hide form and show thank you message
 
-        // Store submission timestamp in localStorage
-        localStorage.setItem("formSubmissionTime", Date.now().toString());
+        setFormData({
+          from_name: "",
+          from_email: "",
+          message: "",
+        });
+
+        setIsSubmitted(true);
       },
-      (err) => {
-        console.error("FAILED...", err);
+      () => {
         setStatus({
           loading: false,
           success: null,
@@ -77,101 +70,69 @@ const ContactForm = () => {
     <div>
       {!isSubmitted ? (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Name */}
           <div>
-            <label
-              htmlFor="from_name"
-              className="block text-lg font-medium mb-1"
-            >
-              Name
-            </label>
+            <label className="block text-lg font-medium mb-1">Name</label>
             <input
               type="text"
               name="from_name"
-              id="from_name"
               value={formData.from_name}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 rounded-md bg-secondary text-light focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 rounded-md bg-secondary text-light focus:ring-2 focus:ring-primary"
               placeholder="Your Name"
             />
           </div>
+
+          {/* Email */}
           <div>
-            <label
-              htmlFor="from_email"
-              className="block text-lg font-medium mb-1"
-            >
-              Email
-            </label>
+            <label className="block text-lg font-medium mb-1">Email</label>
             <input
               type="email"
               name="from_email"
-              id="from_email"
               value={formData.from_email}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 rounded-md bg-secondary text-light focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-4 py-2 rounded-md bg-secondary text-light focus:ring-2 focus:ring-primary"
               placeholder="Your Email"
             />
           </div>
+
+          {/* Message */}
           <div>
-            <label htmlFor="message" className="block text-lg font-medium mb-1">
-              Message
-            </label>
+            <label className="block text-lg font-medium mb-1">Message</label>
             <textarea
               name="message"
-              id="message"
+              rows="5"
               value={formData.message}
               onChange={handleChange}
               required
-              className="w-full px-4 py-2 rounded-md bg-secondary text-light focus:outline-none focus:ring-2 focus:ring-primary"
-              rows="5"
+              className="w-full px-4 py-2 rounded-md bg-secondary text-light focus:ring-2 focus:ring-primary"
               placeholder="Your Message"
-            ></textarea>
+            />
           </div>
-          <div>
-            <button
-              type="submit"
-              className={`w-full px-4 py-2 rounded-md bg-primary text-dark font-semibold hover:bg-secondary transition-colors duration-300 flex justify-center items-center ${
-                status.loading ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              disabled={status.loading}
-            >
-              {status.loading ? (
-                <svg
-                  className="animate-spin h-5 w-5 text-dark"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  ></path>
-                </svg>
-              ) : (
-                "Send Message"
-              )}
-            </button>
-          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={status.loading}
+            className="w-full px-4 py-2 rounded-md bg-primary text-dark font-semibold hover:bg-secondary transition"
+          >
+            {status.loading ? "Sending..." : "Send Message"}
+          </button>
+
           {status.error && (
             <p className="text-red-500 text-center">{status.error}</p>
           )}
         </form>
       ) : (
         <div className="text-center py-12">
-          <h2 className="text-2xl font-bold text-primary mb-4">Thank You!</h2>
+          <h2 className="text-2xl font-bold text-primary mb-4">
+            Thank You!
+          </h2>
           <p className="text-light">
-            Your message has been successfully sent to Priyanshu. We appreciate
-            your time and will get back to you shortly.
+            Thanks for reaching out — your message has been received. I’ll get
+            back to you as soon as possible.
           </p>
         </div>
       )}

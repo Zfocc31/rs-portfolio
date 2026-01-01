@@ -2,22 +2,21 @@ import React from "react";
 import { motion } from "framer-motion";
 import { FaBriefcase } from "react-icons/fa";
 
-// Import company logos
-import CufrontLogo from "../assets/logos/cufront.png";
-import EasyCRMLogo from "../assets/logos/easycrm.jpg";
-import HelpyMotoLogo from "../assets/logos/helpymoto.jpg";
-import VegentoLogo from "../assets/logos/vegento.jpeg"; // ← Your vegento logo file
+// (Optional) If you add a company logo later, import it here
+// import ConsultingLogo from "../assets/logos/consulting.png";
 
 const experiences = [
   {
-    title: "React Native Intern",
-    company: "Cufront Healthcare, India",
-    duration: "Dec 2024 – Feb 2025",
-    logo: CufrontLogo,
+    title: "Business Analyst",
+    company: "Management Consulting Firm",
+    duration: "Aug 2025 – Present",
+    // logo: ConsultingLogo,
     responsibilities: [
-      "Developed a cross-platform mobile app enabling doctor discovery, appointment booking, and profile management.",
-      "Designed reusable UI components for appointment slots and availability using React Native.",
-      "Collaborated with backend and design teams, ensuring clean Git workflows and unit-tested code.",
+      "Worked closely with cross-functional teams to analyze business requirements and translate them into structured, data-driven solutions.",
+      "Performed data analysis and reporting to support strategic decision-making for clients across multiple business functions.",
+      "Collaborated with engineering and operations teams to understand system workflows, data pipelines, and process dependencies.",
+      "Developed a strong understanding of problem decomposition, stakeholder communication, and solution validation in real-world business scenarios.",
+      "Applied analytical thinking and technical fundamentals alongside independent full-stack development projects."
     ],
   },
 ];
@@ -38,7 +37,6 @@ const Experience = () => {
         </h2>
       </div>
 
-      {/* Grid Layout */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-12">
         {experiences.map((exp, index) => (
           <motion.div
@@ -46,22 +44,17 @@ const Experience = () => {
             className="relative group bg-gradient-to-r from-secondary to-dark rounded-lg p-6 shadow-lg overflow-hidden transition-transform transform hover:scale-105"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.5,
-              delay: index * 0.2,
-            }}
+            transition={{ duration: 0.5, delay: index * 0.2 }}
             viewport={{ once: true }}
           >
-            {/* Background Element */}
+            {/* Background Glow */}
             <div className="absolute inset-0 bg-primary/10 blur-2xl opacity-50 group-hover:opacity-80 transition-opacity"></div>
 
-            {/* Logo */}
+            {/* Icon */}
             <div className="z-10 relative flex justify-center mb-6">
-              <img
-                src={exp.logo}
-                alt={`${exp.company} Logo`}
-                className="w-20 h-20 object-contain rounded-full shadow-md transform group-hover:scale-110 transition-transform duration-300"
-              />
+              <div className="w-20 h-20 flex items-center justify-center rounded-full bg-dark shadow-md">
+                <FaBriefcase className="text-primary text-3xl" />
+              </div>
             </div>
 
             {/* Title & Company */}
